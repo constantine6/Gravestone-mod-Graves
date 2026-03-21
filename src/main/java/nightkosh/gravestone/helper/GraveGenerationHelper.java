@@ -98,9 +98,9 @@ public class GraveGenerationHelper implements IGraveStoneHelper {
     private static final List<EnumGraveType> GENERATED_HORSE_GRAVES_TYPES = List.of(EnumGraveType.PET_GRAVE_STONE);
 
     public static void createPlayerGrave(Player player, Collection<ItemEntity> drops, DamageSource damageSource, long spawnTime) {
-        if (!player.level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) &&
+        if (!player.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) &&
                 GSConfigs.GRAVE_ITEMS_COUNT.get() > 0 &&
-                !isInRestrictedArea(player.level, player.blockPosition())) {
+                !isInRestrictedArea(player.level(), player.blockPosition())) {
             List<ItemStack> items = new ArrayList<>(41);
 
             if (GSConfigs.DEBUG_MODE.get()) {
@@ -246,28 +246,28 @@ public class GraveGenerationHelper implements IGraveStoneHelper {
     public static boolean createGrave(
             LivingEntity entity, DamageSource damageSource, List<ItemStack> items,
             EnumGraveTypeByEntity graveTypeByEntity, boolean isVillager, long spawnTime) {
-        if (isInRestrictedArea(entity.level, entity.blockPosition())) {
+        if (isInRestrictedArea(entity.level(), entity.blockPosition())) {
             LOGGER.info("Can't generate {}'s grave at {} in restricted area. ",
                     entity.getName().getString(),
                     entity.blockPosition().toShortString());
             return false;
         } else {
-            int age = (int) (entity.level.getGameTime() - spawnTime) / 24000;
+            int age = (int) (entity.level().getGameTime() - spawnTime) / 24000;
             var oldPos = entity.blockPosition();
             var pos = new BlockPos(oldPos.getX(), oldPos.getY(), oldPos.getZ() - 1);
-            var graveInfo = getGraveOnDeath(entity.level, pos, entity, graveTypeByEntity, items, age, damageSource);
+            var graveInfo = getGraveOnDeath(entity.level(), pos, entity, graveTypeByEntity, items, age, damageSource);
 
             String deathMessageJson = Component.Serializer.toJson(damageSource.getLocalizedDeathMessage(entity));
-            return createOnDeath(entity, entity.level, pos, deathMessageJson, items, age, graveInfo, damageSource);
+            return createOnDeath(entity, entity.level(), pos, deathMessageJson, items, age, graveInfo, damageSource);
         }
     }
 
     public static boolean createCustomGrave(LivingEntity entity, LivingDeathEvent event, ICustomEntityDeathHandler deathHandler) {
-        if (isInRestrictedArea(entity.level, entity.blockPosition())) {
+        if (isInRestrictedArea(entity.level(), entity.blockPosition())) {
             LOGGER.info("Can't generate {}'s grave in restricted area - {}.", entity.getName(), entity.blockPosition().toShortString());
             if (deathHandler.getItems() != null) {
                 deathHandler.getItems().stream().filter(item -> item != null).forEach(item -> {
-                    GraveInventory.dropItem(item, entity.level, entity.blockPosition());
+                    GraveInventory.dropItem(item, entity.level(), entity.blockPosition());
                 });
             }
             return false;
@@ -280,7 +280,7 @@ public class GraveGenerationHelper implements IGraveStoneHelper {
 
             var pos = new BlockPos(entity.getBlockX(), entity.getBlockY(), entity.getBlockZ() - 1);
             String deathMessageJson = Component.Serializer.toJson(event.getSource().getLocalizedDeathMessage(entity));
-            return createOnDeath(entity, entity.level, pos, deathMessageJson, deathHandler.getItems(), age, graveInfo, event.getSource());
+            return createOnDeath(entity, entity.level(), pos, deathMessageJson, deathHandler.getItems(), age, graveInfo, event.getSource());
         }
     }
 

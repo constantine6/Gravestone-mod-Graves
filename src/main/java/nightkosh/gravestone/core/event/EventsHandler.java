@@ -70,7 +70,7 @@ public class EventsHandler {
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onEntityLivingDeath(LivingDeathEvent event) {
-        if (!event.getEntity().level.isClientSide()) {
+        if (!event.getEntity().level().isClientSide()) {
             if (GSConfigs.DEBUG_MODE.get()) {
                 LOGGER.info("LivingDeathEvent event triggered");
             }
@@ -144,7 +144,7 @@ public class EventsHandler {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onPlayerDrops(LivingDropsEvent event) {
-        if (!event.getEntity().level.isClientSide()) {
+        if (!event.getEntity().level().isClientSide()) {
             if (GSConfigs.DEBUG_MODE.get()) {
                 LOGGER.info("LivingDropsEvent event triggered");
             }
@@ -158,7 +158,7 @@ public class EventsHandler {
 
             if (GSConfigs.GENERATE_PLAYER_GRAVES.get() && event.getEntity() instanceof Player player) {
                 if (!GSConfigs.PLAYER_GRAVES_DIMENSIONAL_BLACKLIST.get().contains(
-                        player.level.dimension().location().toString())) {
+                        player.level().dimension().location().toString())) {
                     for (var playerDeathHandler : APIGraveGeneration.PLAYER_DEATH_HANDLERS) {
                         if (playerDeathHandler.cancelGraveGeneration(player, event.getSource())) {
                             if (GSConfigs.DEBUG_MODE.get()) {
@@ -177,7 +177,7 @@ public class EventsHandler {
 
     @SubscribeEvent
     public static void entityJoinWorldEvent(EntityJoinLevelEvent event) {
-        if (!event.getEntity().level.isClientSide() && event.getEntity() instanceof LivingEntity entity) {
+        if (!event.getEntity().level().isClientSide() && event.getEntity() instanceof LivingEntity entity) {
             if (entity instanceof Villager ||
                     entity instanceof Wolf ||
                     entity instanceof Cat ||
@@ -193,7 +193,7 @@ public class EventsHandler {
 
     @SubscribeEvent
     public static void entityLeaveLevelEvent(EntityLeaveLevelEvent event) {
-        if (!event.getEntity().level.isClientSide() && event.getEntity() instanceof LivingEntity entity) {
+        if (!event.getEntity().level().isClientSide() && event.getEntity() instanceof LivingEntity entity) {
             if (!entity.isAlive() &&
                     entity instanceof Villager ||
                     entity instanceof Wolf ||
@@ -224,7 +224,7 @@ public class EventsHandler {
 
     @SubscribeEvent
     public static void playerLoggedInEvent(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!event.getEntity().level.isClientSide()) {
+        if (!event.getEntity().level().isClientSide()) {
             if (GSConfigs.DEBUG_MODE.get()) {
                 LOGGER.info("PlayerEvent.PlayerLoggedInEvent triggered for {}", event.getEntity().getScoreboardName());
             }
@@ -234,7 +234,7 @@ public class EventsHandler {
 
     @SubscribeEvent
     public static void playerRespawnInEvent(PlayerEvent.PlayerRespawnEvent event) {
-        if (!event.getEntity().level.isClientSide()) {
+        if (!event.getEntity().level().isClientSide()) {
             if (GSConfigs.DEBUG_MODE.get()) {
                 LOGGER.info("PlayerEvent.PlayerRespawnEvent triggered for {}", event.getEntity().getScoreboardName());
             }

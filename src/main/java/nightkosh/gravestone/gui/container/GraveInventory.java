@@ -223,7 +223,7 @@ public class GraveInventory implements Container {
 
     @Override
     public boolean stillValid(@Nonnull Player player) {
-        return player.level.getBlockEntity(this.grave.getBlockPos()) == this.grave &&
+        return player.level().getBlockEntity(this.grave.getBlockPos()) == this.grave &&
                 player.distanceToSqr(
                         this.grave.getBlockPos().getX() + 0.5,
                         this.grave.getBlockPos().getY() + 0.5,

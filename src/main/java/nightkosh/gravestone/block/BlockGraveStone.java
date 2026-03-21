@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.world.level.material.Material;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -61,7 +61,7 @@ public class BlockGraveStone extends BaseEntityBlock {
     public final EnumGraveType graveType;
 
     public BlockGraveStone(EnumGraveType graveType, EnumGraveMaterial material) {
-        super(BlockBehaviour.Properties.of(Material.STONE)
+        super(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
                 .strength(1.5F, 6)
                 .explosionResistance(Float.MAX_VALUE)
                 .requiresCorrectToolForDrops()

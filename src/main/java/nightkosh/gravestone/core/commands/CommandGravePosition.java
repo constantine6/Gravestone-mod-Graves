@@ -35,15 +35,15 @@ public class CommandGravePosition {
         final String playerName = player.getScoreboardName();
         player.getCapability(BackupProvider.BACKUP_CAP).ifPresent(backups -> {
             if (backups.getBackups().isEmpty()) {
-                src.sendSuccess(Component.literal("Backups not found"), false);
+                src.sendSuccess(() -> Component.literal("Backups not found"), false);
                 return;
             }
 
-            src.sendSuccess(Component.literal(playerName + " player's graves positons: ")
+            src.sendSuccess(() -> Component.literal(playerName + " player's graves positons: ")
                             .withStyle(ChatFormatting.GREEN),
                     false);
             for (var backup : backups.getBackups()) {
-                src.sendSuccess(Component.literal(backup.getDimension().location().getPath())
+                src.sendSuccess(() -> Component.literal(backup.getDimension().location().getPath())
                         .append(" : ")
                         .append(Component.literal(backup.getPos().toShortString())), false);
             }

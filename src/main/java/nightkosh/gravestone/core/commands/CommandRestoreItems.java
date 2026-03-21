@@ -25,18 +25,18 @@ public class CommandRestoreItems {
         var src = ctx.getSource();
         player.getCapability(BackupProvider.BACKUP_CAP).ifPresent(backups -> {
             if (backups.getBackups().isEmpty()) {
-                src.sendSuccess(Component.literal("Backups not found"), false);
+                src.sendSuccess(() -> Component.literal("Backups not found"), false);
                 return;
             }
 
             String playerName = player.getScoreboardName();
-            src.sendSuccess(Component.literal("Going to restore " + playerName + " Items!")
+            src.sendSuccess(() -> Component.literal("Going to restore " + playerName + " Items!")
                             .withStyle(ChatFormatting.GREEN),
                     false);
             if (backups.getBackups().isEmpty()) {
                 src.sendFailure(Component.literal(playerName + " has no backups"));
             } else {
-                src.sendSuccess(Component.literal(playerName + " has " + backups.getBackups().size() + " backups"),
+                src.sendSuccess(() -> Component.literal(playerName + " has " + backups.getBackups().size() + " backups"),
                         false);
 
                 for (var backup : backups.getBackups()) {
@@ -45,12 +45,12 @@ public class CommandRestoreItems {
                     if (items != null && !items.isEmpty()) {
                         for (var item : items) {
                             if (item != null) {
-                                GraveInventory.dropItem(item, player.getLevel(), player.blockPosition());
+                                GraveInventory.dropItem(item, player.level(), player.blockPosition());
                             }
                         }
                     }
                 }
-                src.sendSuccess(Component.literal(playerName + "'s items restored")
+                src.sendSuccess(() -> Component.literal(playerName + "'s items restored")
                                 .withStyle(ChatFormatting.GREEN),
                         false);
             }

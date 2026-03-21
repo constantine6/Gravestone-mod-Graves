@@ -2,9 +2,10 @@ package nightkosh.gravestone.core;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.CreativeModeTabEvent;
+import net.minecraftforge.registries.RegisterEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import nightkosh.gravestone.api.GraveStoneAPI;
@@ -23,42 +24,37 @@ public class GSTabs {
     public static CreativeModeTab GS_TAB;
 
     @SubscribeEvent
-    public static void registerTabs(CreativeModeTabEvent.Register event) {
-        GS_TAB = event.registerCreativeModeTab(
-                ResourceLocation.fromNamespaceAndPath(ModInfo.ID, "gravestone"),
-                builder -> builder
-                        .icon(() -> new ItemStack(GSBlocks.getGraveStone(EnumGraveMaterial.STONE)))
-                        .title(Component.translatable("itemGroup." + ModInfo.ID))
-                .build()
-        );
-
-        GraveStoneAPI.gravesTab = GS_TAB;
-    }
-
-    @SubscribeEvent
-    public static void buildContents(CreativeModeTabEvent.BuildContents event) {
-        if (event.getTab() == GS_TAB) {
-            for (var mat : EnumGraveMaterial.values()) {
-                event.accept(new ItemStack(GSBlocks.getGraveStone(mat)));
-            }
-            for (var mat : EnumGraveMaterial.values()) {
-                event.accept(new ItemStack(GSBlocks.getCross(mat)));
-            }
-            for (var mat : EnumGraveMaterial.values()) {
-                event.accept(new ItemStack(GSBlocks.getGravePlate(mat)));
-            }
-            for (var mat : EnumGraveMaterial.values()) {
-                event.accept(new ItemStack(GSBlocks.getObelisk(mat)));
-            }
-            for (var mat : EnumGraveMaterial.values()) {
-                event.accept(new ItemStack(GSBlocks.getCelticCross(mat)));
-            }
-            for (var mat : EnumGraveMaterial.values()) {
-                event.accept(new ItemStack(GSBlocks.getPetGraveStone(mat)));
-            }
-            for (var mat : EnumGraveMaterial.values()) {
-                event.accept(new ItemStack(GSBlocks.getVillagerGraveStone(mat)));
-            }
+    public static void registerTabs(RegisterEvent event) {
+        if (event.getRegistryKey().equals(Registries.CREATIVE_MODE_TAB)) {
+            GS_TAB = CreativeModeTab.builder()
+                    .icon(() -> new ItemStack(GSBlocks.getGraveStone(EnumGraveMaterial.STONE)))
+                    .title(Component.translatable("itemGroup." + ModInfo.ID))
+                    .displayItems((params, output) -> {
+                        for (var mat : EnumGraveMaterial.values()) {
+                            output.accept(new ItemStack(GSBlocks.getGraveStone(mat)));
+                        }
+                        for (var mat : EnumGraveMaterial.values()) {
+                            output.accept(new ItemStack(GSBlocks.getCross(mat)));
+                        }
+                        for (var mat : EnumGraveMaterial.values()) {
+                            output.accept(new ItemStack(GSBlocks.getGravePlate(mat)));
+                        }
+                        for (var mat : EnumGraveMaterial.values()) {
+                            output.accept(new ItemStack(GSBlocks.getObelisk(mat)));
+                        }
+                        for (var mat : EnumGraveMaterial.values()) {
+                            output.accept(new ItemStack(GSBlocks.getCelticCross(mat)));
+                        }
+                        for (var mat : EnumGraveMaterial.values()) {
+                            output.accept(new ItemStack(GSBlocks.getPetGraveStone(mat)));
+                        }
+                        for (var mat : EnumGraveMaterial.values()) {
+                            output.accept(new ItemStack(GSBlocks.getVillagerGraveStone(mat)));
+                        }
+                    })
+                    .build();
+            event.register(Registries.CREATIVE_MODE_TAB, ResourceLocation.fromNamespaceAndPath(ModInfo.ID, "gravestone"), () -> GS_TAB);
+            GraveStoneAPI.gravesTab = GS_TAB;
         }
     }
 

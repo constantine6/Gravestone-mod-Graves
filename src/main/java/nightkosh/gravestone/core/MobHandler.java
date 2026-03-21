@@ -37,7 +37,7 @@ public class MobHandler {
         var uuid = entity.getUUID();
         if (MOBS_SPAWN_TIME.containsKey(uuid)) {
             MOBS_SPAWN_TIME.remove(uuid);
-            saveMobsSpawnTime(entity.level);
+            saveMobsSpawnTime(entity.level());
             if (GSConfigs.DEBUG_MODE.get()) {
                 LOGGER.info("Remove spawn time for entity {} with uuid {}",
                         entity.getScoreboardName(), uuid);
@@ -53,14 +53,14 @@ public class MobHandler {
         if (MOBS_SPAWN_TIME.containsKey(uuid)) {
             long time = MOBS_SPAWN_TIME.get(uuid);
             MOBS_SPAWN_TIME.remove(uuid);
-            saveMobsSpawnTime(entity.level);
+            saveMobsSpawnTime(entity.level());
             if (GSConfigs.DEBUG_MODE.get()) {
                 LOGGER.info("Found spawn time for entity {} with uuid {} - {}. Record will be removed.",
                         entity.getScoreboardName(), uuid, time);
             }
             return time;
         } else {
-            var time = entity.level.getGameTime();
+            var time = entity.level().getGameTime();
             if (GSConfigs.DEBUG_MODE.get()) {
                 LOGGER.info("Not found spawn time for entity {} with uuid {}, return current time {}",
                         entity.getScoreboardName(), uuid, time);
@@ -73,11 +73,11 @@ public class MobHandler {
         var uuid = entity.getUUID();
         if (GSConfigs.DEBUG_MODE.get()) {
             LOGGER.info("Set current time {} as spawn time for entity {} with uuid {}",
-                    entity.level.getGameTime(), entity.getScoreboardName(), uuid);
+                    entity.level().getGameTime(), entity.getScoreboardName(), uuid);
         }
 
-        MOBS_SPAWN_TIME.putIfAbsent(uuid, entity.level.getGameTime());
-        saveMobsSpawnTime(entity.level);
+        MOBS_SPAWN_TIME.putIfAbsent(uuid, entity.level().getGameTime());
+        saveMobsSpawnTime(entity.level());
     }
 
     public static void loadMobsSpawnTime(Level level, Path worldDir) {
@@ -144,10 +144,15 @@ public class MobHandler {
 
     @Nullable
     private static CompoundTag readDataFromFile(Path file) {
-        try (var in = Files.newInputStream(file)) {
-            return NbtIo.readCompressed(in);
-        } catch (Exception e) {
-            LOGGER.error("Could not read spawn time file: {}", file, e);
+        try {
+            if (Files.size(file) == 0) {
+                return null;
+            }
+            try (var in = Files.newInputStream(file)) {
+                return NbtIo.readCompressed(in);
+            }
+        } catch (java.io.IOException e) {
+            LOGGER.error("Could not read spawn time file, it may be corrupted: {}", file, e);
             return null;
         }
     }
